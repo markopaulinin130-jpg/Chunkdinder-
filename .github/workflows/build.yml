@@ -2,6 +2,8 @@ name: Build jar
 on:
   push:
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -21,3 +23,12 @@ jobs:
           name: chunkfinder-jar
           path: build/libs/*.jar
           if-no-files-found: error
+      - name: Save jar in the download folder
+        if: github.ref == 'refs/heads/main'
+        run: |
+          mkdir -p download
+          cp build/libs/*.jar download/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add download
+          git diff --cached --quiet || (git commit -m "Update built jar" && git push)
