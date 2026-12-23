@@ -4,6 +4,7 @@ import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
+import net.minecraft.util.math.MathHelper;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -35,6 +36,7 @@ public class MenuScreen extends Screen {
     private final List<Slider> sliders = new ArrayList<>();
     private final List<Toggle> toggles = new ArrayList<>();
     private Slider dragging;
+    private boolean lightTab;
     private int left;
     private int top;
 
@@ -58,6 +60,17 @@ public class MenuScreen extends Screen {
         int right = x + column + GAP;
 
         int y = top + 26;
+        if (lightTab) {
+            slider("Render Radius", x, y, full, 1, 16, () -> config.lightRadius, v -> config.lightRadius = v);
+            slider("Minimum Light", x, y + SLIDER_ROW, full, 1, 15, () -> config.minLight, v -> config.minLight = v);
+            slider("Color", x, y + SLIDER_ROW * 2, full, 0, 359, () -> config.lightHue, v -> config.lightHue = v);
+            slider("Min Geode Size", x, y + SLIDER_ROW * 3, full, 50, 600, () -> config.geodeSize, v -> config.geodeSize = v);
+            y += SLIDER_ROW * 4 + 2;
+            toggle("Enabled", x, y, column, () -> config.lightDebug, v -> config.lightDebug = v);
+            toggle("Denoise", right, y, column, () -> config.denoise, v -> config.denoise = v);
+            return;
+        }
+
         slider("Simulation Distance", x, y, full, 1, 12, () -> config.simulationDistance, v -> config.simulationDistance = v);
         slider("Sensitivity", x, y + SLIDER_ROW, full, 1, 10, () -> config.sensitivity, v -> config.sensitivity = v);
         slider("Alpha", x, y + SLIDER_ROW * 2, full, 0, 255, () -> config.alpha, v -> config.alpha = v);
@@ -102,8 +115,10 @@ public class MenuScreen extends Screen {
         context.fill(left, top, left + WIDTH, top + HEIGHT, BACKGROUND);
         context.fill(left, top, left + WIDTH, top + 18, HEADER);
         context.fill(left, top + 18, left + WIDTH, top + 20, ACCENT);
-        context.drawTextWithShadow(textRenderer, "Visuals", left + PAD, top + 5, MUTED);
-        context.drawTextWithShadow(textRenderer, "ChunkFinder", left + WIDTH - PAD - textRenderer.getWidth("ChunkFinder"), top + 5, TEXT);
+        int half = left + WIDTH / 2;
+        context.fill(lightTab ? half : left, top + 16, lightTab ? left + WIDTH : half, top + 18, TEXT);
+        context.drawTextWithShadow(textRenderer, "ChunkFinder", left + PAD, top + 5, lightTab ? MUTED : TEXT);
+        context.drawTextWithShadow(textRenderer, "Light Debug", half + PAD, top + 5, lightTab ? TEXT : MUTED);
 
         for (Slider s : sliders) {
             int value = s.get.getAsInt();
@@ -111,10 +126,14 @@ public class MenuScreen extends Screen {
             context.drawTextWithShadow(textRenderer, s.label + ": " + value, s.x, s.y, TEXT);
             context.fill(s.x, s.y + 12, s.x + s.width, s.y + 14, TRACK);
             context.fill(s.x, s.y + 12, knob, s.y + 14, ACCENT);
+            if (s.label.equals("Color")) {
+                int swatch = 0xFF000000 | MathHelper.hsvToRgb(value / 360f, 1f, 1f);
+                context.fill(s.x + s.width - 18, s.y, s.x + s.width, s.y + 8, swatch);
+            }
             context.fill(knob - 2, s.y + 10, knob + 2, s.y + 16, TEXT);
         }
 
-        context.drawTextWithShadow(textRenderer, "Signals", left + PAD, toggles.get(3).y - 12, MUTED);
+        if (!lightTab) context.drawTextWithShadow(textRenderer, "Signals", left + PAD, toggles.get(3).y - 12, MUTED);
 
         for (Toggle t : toggles) {
             boolean on = t.get.getAsBoolean();
@@ -130,6 +149,12 @@ public class MenuScreen extends Screen {
     public boolean mouseClicked(Click click, boolean doubled) {
         double mx = click.x();
         double my = click.y();
+
+        if (mx >= left && mx < left + WIDTH && my >= top && my < top + 20) {
+            lightTab = mx >= left + WIDTH / 2.0;
+            init();
+            return true;
+        }
 
         for (Slider s : sliders) {
             if (mx >= s.x - 4 && mx <= s.x + s.width + 4 && my >= s.y && my < s.y + SLIDER_ROW) {

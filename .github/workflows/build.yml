@@ -27,6 +27,7 @@ jobs:
         if: github.ref == 'refs/heads/main'
         run: |
           mkdir -p download
+          rm -f download/*.jar
           cp build/libs/*.jar download/
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

@@ -24,6 +24,7 @@ public class ChunkFinderClient implements ClientModInitializer {
     private final MinecraftClient mc = MinecraftClient.getInstance();
     private final Config config = Config.load();
     private final Scanner scanner = new Scanner(config);
+    private final LightDebug lightDebug = new LightDebug(config);
 
     @Override
     public void onInitializeClient() {
@@ -34,6 +35,7 @@ public class ChunkFinderClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (menuKey.wasPressed()) openMenu();
             scanner.tick();
+            lightDebug.tick();
         });
 
         // Chat closes itself after a command runs, so the menu opens a moment later.
@@ -43,7 +45,10 @@ public class ChunkFinderClient implements ClientModInitializer {
                 return 1;
             })));
 
-        WorldRenderEvents.BEFORE_DEBUG_RENDER.register(context -> renderChunks());
+        WorldRenderEvents.BEFORE_DEBUG_RENDER.register(context -> {
+            renderChunks();
+            lightDebug.render();
+        });
         HudElementRegistry.addLast(Identifier.of("chunkfinder", "list"), (context, tickCounter) -> renderHud(context));
     }
 
@@ -66,10 +71,16 @@ public class ChunkFinderClient implements ClientModInitializer {
 
     /** Lists the nearest flagged chunks in the top-left corner. */
     private void renderHud(DrawContext context) {
-        if (!config.enabled || mc.world == null || mc.player == null || mc.currentScreen instanceof MenuScreen) return;
+        if (mc.world == null || mc.player == null || mc.currentScreen instanceof MenuScreen) return;
+
+        int y = 4;
+        if (config.lightDebug) {
+            context.drawTextWithShadow(mc.textRenderer, "Large geodes: " + lightDebug.geodeCount(), 4, y, 0xFFFFFFFF);
+            y += 12;
+        }
+        if (!config.enabled) return;
 
         List<Scanner.Hit> hits = scanner.hits();
-        int y = 4;
         context.drawTextWithShadow(mc.textRenderer, "ChunkFinder: " + hits.size(), 4, y, 0xFF000000 | RGB);
         for (Scanner.Hit hit : hits.subList(0, Math.min(5, hits.size()))) {
             y += 10;

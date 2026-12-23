@@ -31,6 +31,13 @@ public class Config {
     public boolean beeNest = true;
     public boolean rotatedDeepslate = true;
 
+    public boolean lightDebug = false;
+    public boolean denoise = true;
+    public int lightRadius = 8;
+    public int minLight = 1;
+    public int lightHue = 285;
+    public int geodeSize = 250;
+
     public static Config load() {
         try {
             if (Files.exists(FILE)) {
@@ -40,6 +47,10 @@ public class Config {
                     config.sensitivity = Math.clamp(config.sensitivity, 1, 10);
                     config.alpha = Math.clamp(config.alpha, 0, 255);
                     config.renderY = Math.clamp(config.renderY, -64, 320);
+                    config.lightRadius = Math.clamp(config.lightRadius, 1, 16);
+                    config.minLight = Math.clamp(config.minLight, 1, 15);
+                    config.lightHue = Math.clamp(config.lightHue, 0, 359);
+                    config.geodeSize = Math.clamp(config.geodeSize, 50, 600);
                     return config;
                 }
             }
