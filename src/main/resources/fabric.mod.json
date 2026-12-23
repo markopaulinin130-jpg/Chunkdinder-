@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "chunkfinder",
+  "version": "1.0.0",
+  "name": "ChunkFinder Client",
+  "description": "Highlights chunks that show signs of player activity.",
+  "environment": "client",
+  "entrypoints": { "client": ["chunkfinder.ChunkFinderClient"] },
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
