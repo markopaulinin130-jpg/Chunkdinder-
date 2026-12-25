@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "chunkfinder",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "name": "ChunkFinder Client",
   "description": "Highlights chunks that show signs of player activity.",
   "environment": "client",

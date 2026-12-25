@@ -11,6 +11,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.render.DrawStyle;
+import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.debug.gizmo.GizmoDrawing;
@@ -43,7 +44,16 @@ public class ChunkFinderClient implements ClientModInitializer {
             dispatcher.register(ClientCommandManager.literal("chunkfinder").executes(context -> {
                 mc.send(this::openMenu);
                 return 1;
-            })));
+            }).then(ClientCommandManager.literal("ignore").executes(context -> {
+                Scanner.Hit hit = scanner.ignoreNearest();
+                context.getSource().sendFeedback(Text.literal(hit == null ? "No flagged chunk to ignore."
+                    : "Ignoring chunk near X " + (hit.chunkX() * 16 + 8) + ", Z " + (hit.chunkZ() * 16 + 8) + "."));
+                return 1;
+            })).then(ClientCommandManager.literal("unignore").executes(context -> {
+                scanner.clearIgnored();
+                context.getSource().sendFeedback(Text.literal("Ignored chunks are shown again."));
+                return 1;
+            }))));
 
         WorldRenderEvents.BEFORE_DEBUG_RENDER.register(context -> {
             renderChunks();
@@ -59,14 +69,22 @@ public class ChunkFinderClient implements ClientModInitializer {
     private void renderChunks() {
         if (!config.enabled || mc.world == null) return;
 
-        DrawStyle style = DrawStyle.filledAndStroked(0xFF000000 | RGB, 2f, (config.alpha << 24) | RGB);
         double y = config.renderY;
         for (Scanner.Hit hit : scanner.hits()) {
             // Chunk origin to origin + 16 lands exactly on the F3+G chunk borders.
             double x = hit.chunkX() * 16.0;
             double z = hit.chunkZ() * 16.0;
+            // Weak matches are fainter than strong ones.
+            int fill = config.alpha * hit.strength() / 100;
+            DrawStyle style = DrawStyle.filledAndStroked(0xFF000000 | RGB, 2f, (fill << 24) | RGB);
             GizmoDrawing.box(new Box(x, y, z, x + 16, y + 0.15, z + 16), style).ignoreOcclusion();
         }
+    }
+
+    /** In Minecraft, north is negative Z and east is positive X. */
+    private static String direction(double dx, double dz) {
+        String[] names = {"N", "NE", "E", "SE", "S", "SW", "W", "NW"};
+        return names[Math.floorMod(Math.round(Math.toDegrees(Math.atan2(dx, -dz)) / 45), 8)];
     }
 
     /** Lists the nearest flagged chunks in the top-left corner. */
@@ -87,7 +105,8 @@ public class ChunkFinderClient implements ClientModInitializer {
             int x = hit.chunkX() * 16 + 8;
             int z = hit.chunkZ() * 16 + 8;
             int distance = (int) Math.hypot(x - mc.player.getX(), z - mc.player.getZ());
-            context.drawTextWithShadow(mc.textRenderer, x + ", " + z + "  (" + distance + "m)", 4, y, 0xFFFFFFFF);
+            context.drawTextWithShadow(mc.textRenderer, x + ", " + z + "  " + distance + "m " + direction(x - mc.player.getX(), z - mc.player.getZ())
+                + "  " + hit.strength() + "%", 4, y, 0xFFFFFFFF);
         }
     }
 }

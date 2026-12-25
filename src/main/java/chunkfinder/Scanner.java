@@ -32,10 +32,12 @@ import java.util.Set;
  * world generation. Only reads blocks the server has already sent.
  */
 public class Scanner {
-    private static final int CHUNKS_PER_TICK = 2;
+    /** Scanning stops for the tick after this long, so slow phones scan slower instead of stuttering. */
+    private static final long SCAN_BUDGET_NANOS = 2_000_000;
+    private static final int OWN_GROWTH_SECONDS = 600;
     private static final int RESCAN_TICKS = 20 * 30;
 
-    public record Hit(int chunkX, int chunkZ, String reasons) {}
+    public record Hit(int chunkX, int chunkZ, String reasons, int strength) {}
     private record Result(double score, String reasons, int tick) {}
 
     private final MinecraftClient mc = MinecraftClient.getInstance();
@@ -43,6 +45,8 @@ public class Scanner {
     private final Map<Long, Result> results = new HashMap<>();
     private final Set<Long> announced = new HashSet<>();
     private final ArrayDeque<ChunkPos> queue = new ArrayDeque<>();
+    private final Map<Long, Integer> secondsNear = new HashMap<>();
+    private final Set<Long> ignored = new HashSet<>();
     private List<Hit> hits = List.of();
     private ClientWorld lastWorld;
     private int ticks;
@@ -63,9 +67,38 @@ public class Scanner {
         hits = List.of();
     }
 
+    /** Hides the nearest flagged chunk until you change world. Returns it, or null if there is none. */
+    public Hit ignoreNearest() {
+        if (hits.isEmpty()) return null;
+        Hit hit = hits.getFirst();
+        ignored.add(ChunkPos.toLong(hit.chunkX(), hit.chunkZ()));
+        hits = List.copyOf(hits.subList(1, hits.size()));
+        return hit;
+    }
+
+    public void clearIgnored() {
+        ignored.clear();
+    }
+
+    /** Plants also grow because of you. After ten minutes nearby, the first score is kept. */
+    private boolean isOwnGrowth(long key) {
+        return config.skipOwnGrowth && secondsNear.getOrDefault(key, 0) >= OWN_GROWTH_SECONDS;
+    }
+
+    private void countPresence(ChunkPos center) {
+        int distance = config.simulationDistance;
+        for (int x = center.x - distance; x <= center.x + distance; x++) {
+            for (int z = center.z - distance; z <= center.z + distance; z++) {
+                secondsNear.merge(ChunkPos.toLong(x, z), 1, Integer::sum);
+            }
+        }
+    }
+
     public void tick() {
         if (mc.world != lastWorld) {
             reset();
+            secondsNear.clear();
+            ignored.clear();
             lastWorld = mc.world;
         }
         if (!config.enabled || mc.world == null || mc.player == null) return;
@@ -74,18 +107,20 @@ public class Scanner {
         ChunkPos center = mc.player.getChunkPos();
 
         if (ticks % 20 == 0) {
-            results.keySet().removeIf(key -> !inRange(ChunkPos.getPackedX(key), ChunkPos.getPackedZ(key), center));
+            countPresence(center);
+            results.keySet().removeIf(key -> !isOwnGrowth(key)
+                && !inRange(ChunkPos.getPackedX(key), ChunkPos.getPackedZ(key), center));
             refillQueue(center);
             updateHits(center);
         }
 
-        for (int scanned = 0; scanned < CHUNKS_PER_TICK && !queue.isEmpty(); ) {
+        long start = System.nanoTime();
+        while (!queue.isEmpty() && System.nanoTime() - start < SCAN_BUDGET_NANOS) {
             ChunkPos pos = queue.poll();
             WorldChunk chunk = mc.world.getChunkManager().getWorldChunk(pos.x, pos.z);
             if (chunk == null || !inRange(pos.x, pos.z, center)) continue;
 
             results.put(pos.toLong(), scan(chunk));
-            scanned++;
         }
     }
 
@@ -98,13 +133,16 @@ public class Scanner {
         List<Hit> found = new ArrayList<>();
         for (Map.Entry<Long, Result> entry : results.entrySet()) {
             Result result = entry.getValue();
-            if (result.score() < required) continue;
+            int chunkX = ChunkPos.getPackedX(entry.getKey());
+            int chunkZ = ChunkPos.getPackedZ(entry.getKey());
+            if (result.score() < required || ignored.contains(entry.getKey()) || !inRange(chunkX, chunkZ, center)) continue;
 
-            Hit hit = new Hit(ChunkPos.getPackedX(entry.getKey()), ChunkPos.getPackedZ(entry.getKey()), result.reasons());
+            Hit hit = new Hit(chunkX, chunkZ, result.reasons(),
+                (int) Math.min(100, Math.round(50 * result.score() / required)));
             found.add(hit);
             if (config.notify && announced.add(entry.getKey())) {
                 mc.player.sendMessage(Text.literal("[ChunkFinder] X " + (hit.chunkX() * 16 + 8)
-                    + ", Z " + (hit.chunkZ() * 16 + 8) + ": " + hit.reasons()), false);
+                    + ", Z " + (hit.chunkZ() * 16 + 8) + " (" + hit.strength() + "%): " + hit.reasons()), false);
             }
         }
 
@@ -129,7 +167,7 @@ public class Scanner {
         for (int x = center.x - distance; x <= center.x + distance; x++) {
             for (int z = center.z - distance; z <= center.z + distance; z++) {
                 Result old = results.get(ChunkPos.toLong(x, z));
-                if (old == null || ticks - old.tick() >= RESCAN_TICKS) pending.add(new ChunkPos(x, z));
+                if (old == null || (ticks - old.tick() >= RESCAN_TICKS && !isOwnGrowth(ChunkPos.toLong(x, z)))) pending.add(new ChunkPos(x, z));
             }
         }
 

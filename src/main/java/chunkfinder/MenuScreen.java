@@ -80,6 +80,7 @@ public class MenuScreen extends Screen {
         toggle("Enabled", x, y, column, () -> config.enabled, v -> config.enabled = v);
         toggle("Chat Notify", right, y, column, () -> config.notify, v -> config.notify = v);
         toggle("Smart Adjust", x, y + TOGGLE_ROW, column, () -> config.smartAdjustment, v -> config.smartAdjustment = v);
+        toggle("Skip My Growth", right, y + TOGGLE_ROW, column, () -> config.skipOwnGrowth, v -> config.skipOwnGrowth = v);
 
         y += TOGGLE_ROW * 2 + 14;
         signal("Kelp", x, y, column, () -> config.kelp, v -> config.kelp = v);

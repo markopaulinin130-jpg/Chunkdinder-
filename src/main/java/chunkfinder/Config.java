@@ -19,6 +19,7 @@ public class Config {
     public int sensitivity = 4;
     public boolean smartAdjustment = true;
     public boolean notify = true;
+    public boolean skipOwnGrowth = true;
     public int alpha = 80;
     public int renderY = 64;
 
