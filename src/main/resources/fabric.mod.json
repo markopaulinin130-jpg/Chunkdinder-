@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "donut_bypass",
+  "version": "6.0.0",
+  "name": "DonutBypass",
+  "description": "Ultimate underground player detection for DonutSMP",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.example.amethyst.client.ActivityEstimator"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.0",
+    "minecraft": "26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
