@@ -1,15 +1,29 @@
 {
   "schemaVersion": 1,
-  "id": "chunkfinder",
-  "version": "1.2.0",
-  "name": "ChunkFinder Client",
-  "description": "Highlights chunks that show signs of player activity.",
-  "environment": "client",
-  "entrypoints": { "client": ["chunkfinder.ChunkFinderClient"] },
+  "id": "amethyst_scanner",
+  "version": "5.0.0",
+  "name": "Amethyst Scanner",
+  "description": "Toggleable automatic nearby amethyst bud highlighting.",
+  "environment": "*",
+  "entrypoints": {
+    "client": [
+      "com.example.amethyst.client.AmethystScannerClient",
+      "com.example.amethyst.client.ActivityEstimator"
+    ],
+    "main": [
+      "com.example.amethyst.server.AmethystScannerServer"
+    ]
+  },
+  "mixins": [
+    {
+      "config": "amethyst_scanner.client.mixins.json",
+      "environment": "client"
+    }
+  ],
   "depends": {
-    "fabricloader": ">=0.18.1",
-    "minecraft": "1.21.11",
-    "java": ">=21",
+    "fabricloader": ">=0.20.1",
+    "minecraft": "=26.3",
+    "java": ">=25",
     "fabric-api": "*"
   }
 }
