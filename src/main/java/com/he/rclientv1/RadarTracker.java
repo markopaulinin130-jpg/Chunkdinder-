@@ -35,7 +35,11 @@ public class RadarTracker {
             Entry e = tracked.computeIfAbsent(p.getUUID(), k -> {
                 Entry n = new Entry();
                 n.uuid = p.getUUID();
-                n.name = p.getGameProfile().getName();
+                try {
+                    n.name = p.getGameProfile().name();
+                } catch (Exception ex) {
+                    n.name = p.getName().getString();
+                }
                 n.lastX = p.getX(); n.lastY = p.getY(); n.lastZ = p.getZ();
                 n.lastMoveMs = now;
                 n.lastSeenMs = now;

@@ -10,20 +10,17 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import org.lwjgl.glfw.GLFW;
 
 public class RclientMod implements ClientModInitializer {
     public static final RadarTracker TRACKER = new RadarTracker();
     public static final DeepslateScanner SCANNER = new DeepslateScanner();
 
-    private static boolean splashShown = false;
-
     private static final KeyMapping TOGGLE_KEY = new KeyMapping(
         "key.rclientv1.toggle",
         InputConstants.Type.KEYSYM,
-        GLFW.GLFW_KEY_R,
+        82, // GLFW_KEY_R
         KeyMapping.Category.register(Identifier.fromNamespaceAndPath("rclientv1", "keys"))
     );
 
@@ -34,17 +31,10 @@ public class RclientMod implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             if (mc.player == null) return;
 
-            // Show splash screen once on first title screen
-            if (!splashShown && mc.screen instanceof TitleScreen) {
-                splashShown = true;
-                mc.setScreen(new RClientSplashScreen());
-                return;
-            }
-
             if (TOGGLE_KEY.consumeClick()) {
                 RadarConfig.enabled = !RadarConfig.enabled;
-                String msg = RadarConfig.enabled ? "§aRclient.v1 ON" : "§cRclient.v1 OFF";
-                mc.player.sendSystemMessage(net.minecraft.network.chat.Component.literal(msg));
+                String msg = RadarConfig.enabled ? "\u00a7aRclient.v1 ON" : "\u00a7cRclient.v1 OFF";
+                mc.player.sendSystemMessage(Component.literal(msg));
             }
 
             if (RadarConfig.enabled) {
