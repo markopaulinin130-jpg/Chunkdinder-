@@ -19,8 +19,8 @@ public class RclientMod implements ClientModInitializer {
 
     private static final KeyMapping TOGGLE_KEY = new KeyMapping(
         "key.rclientv1.toggle",
-        InputConstants.Type.KEYSYM,
-        82, // GLFW_KEY_R
+        InputConstants.Type.KEYBOARD,
+        InputConstants.KEY_R,
         KeyMapping.Category.register(Identifier.fromNamespaceAndPath("rclientv1", "keys"))
     );
 
