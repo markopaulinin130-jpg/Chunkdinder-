@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.he.rclientv1.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "EntityRenderDispatcherMixin",
+    "BrandSpoofMixin",
+    "TextSanitizerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

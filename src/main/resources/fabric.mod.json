@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "rclientv1",
+  "version": "${version}",
+  "name": "Rclient.v1",
+  "description": "Player radar and deepslate scanner",
+  "authors": [],
+  "contact": {},
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.he.rclientv1.RclientMod"
+    ]
+  },
+  "mixins": [
+    "rclientv1.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "fabric-api": "*",
+    "minecraft": ">=26.3"
+  }
+}
