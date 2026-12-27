@@ -8,6 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.Mob;
@@ -18,14 +19,18 @@ import java.util.Map;
 public class ProbabilityHeatmapModule {
     private static KeyMapping toggleKey;
     private static boolean moduleActive = false;
-    
+
     private static final int GRID_SIZE = 16;
     private static final Map<BlockPos, Double> heatMapGrid = new HashMap<>();
     private static final Map<BlockPos, Long> lastActivityTimestamp = new HashMap<>();
 
     public static void register(String modId) {
+        KeyMapping.Category category = KeyMapping.Category.register(
+            Identifier.fromNamespaceAndPath(modId, "player_detector")
+        );
+
         toggleKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-            "key.croxy.heatmap", InputConstants.Type.KEYBOARD, InputConstants.KEY_V, "key.categories.croxy"));
+            "key.croxy.heatmap", InputConstants.Type.KEYBOARD, InputConstants.KEY_V, category));
 
         ClientTickEvents.END_CLIENT_TICK.register(ProbabilityHeatmapModule::onClientTick);
     }
@@ -43,7 +48,7 @@ public class ProbabilityHeatmapModule {
         }
 
         if (!moduleActive || client.level == null || client.player == null) return;
-        
+
         collectAndAnalyzeData(client.level);
     }
 

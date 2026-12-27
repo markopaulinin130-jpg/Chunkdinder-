@@ -8,6 +8,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.BarrelBlock;
@@ -40,6 +41,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.client.multiplayer.ClientLevel;
+import com.yourname.detector.modules.ProbabilityHeatmapModule;
 import java.util.LinkedHashMap;
 import java.util.Iterator;
 
@@ -147,10 +149,14 @@ public class CroxyMod implements ClientModInitializer {
         System.out.println("Initializing Croxy Player Detector...");
         ProbabilityHeatmapModule.register(MOD_ID);
 
+        KeyMapping.Category category = KeyMapping.Category.register(
+            Identifier.fromNamespaceAndPath(MOD_ID, "player_detector")
+        );
+
         toggleTrackingKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-            "key.croxy.toggle", InputConstants.Type.KEYBOARD, InputConstants.KEY_K, "key.categories.croxy"));
+            "key.croxy.toggle", InputConstants.Type.KEYBOARD, InputConstants.KEY_K, category));
         toggleRtpKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-            "key.croxy.rtp", InputConstants.Type.KEYBOARD, InputConstants.KEY_L, "key.categories.croxy"));
+            "key.croxy.rtp", InputConstants.Type.KEYBOARD, InputConstants.KEY_L, category));
 
         ClientTickEvents.END_CLIENT_TICK.register(CroxyMod::onClientTick);
     }
@@ -174,7 +180,7 @@ public class CroxyMod implements ClientModInitializer {
             return;
         }
 
-        String dim = client.level.dimension().location().toString();
+        String dim = client.level.dimension().identifier().toString();
         if (!dim.equals(currentDimension)) {
             KNOWN_STORAGE.clear();
             SEEN_PLAYERS.clear();
