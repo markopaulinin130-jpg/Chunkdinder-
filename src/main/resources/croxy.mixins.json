@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "package": "com.yourname.detector.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "ClientPacketListenerMixin",
+    "MinecraftGlowingMixin",
+    "ClientLevelMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

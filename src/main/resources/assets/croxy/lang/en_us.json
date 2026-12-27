@@ -1,0 +1,6 @@
+{
+  "key.croxy.toggle": "Toggle Live Tracker + Scanner",
+  "key.croxy.rtp": "Toggle Auto-RTP",
+  "key.category.croxy.player_detector": "Croxy Player Detector",
+  "key.croxy.heatmap": "Toggle Probability Heatmap Module"
+}

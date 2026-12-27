@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "croxy",
+  "version": "1.0.0",
+  "name": "Croxy Player Detector",
+  "description": "Client-side live player and active entity tracker.",
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.yourname.detector.CroxyMod"
+    ]
+  },
+  "mixins": [
+    "croxy.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
